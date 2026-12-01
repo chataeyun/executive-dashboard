@@ -1,0 +1,609 @@
+{
+  "meta": {
+    "title": "체험단 방문 스케줄 · 폴더",
+    "intro": "여행 동선 순서대로 방문할 매장과 전용 드라이브 폴더를 정리했습니다. 사진·영상은 매장 카드에서 바로 올립니다.",
+    "updated": "2026-12-01",
+    "parent_folder_name": "체험단_사진",
+    "parent_folder_id": "1NrLQfeN9ivV-Fr7xfYwp37LYem8AqVPN",
+    "review_rule": "사진·영상 15장↑ · 1,000자↑ · 지도·스폰서배너",
+    "notice": "노쇼·리뷰 미작성 시 식사비 환불 및 재선정 제한 · 양도 금지 · 불참 시 방문 전 강남맛집 '체험불가 신청하기' 필수"
+  },
+  "days": [
+    {
+      "id": "d1",
+      "label": "12/6(일) 1일차",
+      "short": "1일차 · 12/6(일)",
+      "place": "거제",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "d2",
+      "label": "12/7(월) 2일차",
+      "short": "2일차 · 12/7(월)",
+      "place": "거제",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "tbd",
+      "label": "날짜 미정",
+      "short": "이후 일정 · 마감순",
+      "place": ""
+    }
+  ],
+  "badges": [
+    {
+      "id": "hotel",
+      "day": "d1",
+      "after": "01",
+      "time": "15:00",
+      "icon": "🏨",
+      "label": "거제 삼성호텔 체크인",
+      "note": "무료취소 ~12/4 23:59"
+    }
+  ],
+  "items": [
+    {
+      "id": "01",
+      "day": "d1",
+      "time": "12:00",
+      "time_note": "",
+      "name": "거제명가국밥",
+      "campaign": "2360617",
+      "reservation": "confirmed",
+      "reservation_note": "문자 예약 확정",
+      "offer": "국밥 2인",
+      "deadline": "2026-12-14",
+      "folder_name": "01_1206_거제명가국밥",
+      "folder_id": "1QHZTUYsRQ9GtpWXT6ghl0knxypbcvvOC",
+      "tags": [],
+      "warn": "",
+      "bookingStatus": "confirmed",
+      "dayRule": "fixed",
+      "closedDays": [],
+      "timeWindow": "",
+      "give": "국밥 2인",
+      "phone": "010-9337-9677",
+      "cond": [
+        {
+          "t": "2~3일 전 예약",
+          "hi": false
+        },
+        {
+          "t": "12/6 12:00 확정",
+          "hi": false
+        }
+      ],
+      "todo": [
+        {
+          "t": "사진·영상 15장↑",
+          "hi": false
+        },
+        {
+          "t": "글 1,000자↑",
+          "hi": false
+        },
+        {
+          "t": "지도",
+          "hi": false
+        },
+        {
+          "t": "스폰서배너",
+          "hi": false
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "day": "d1",
+      "time": "17:00",
+      "time_note": "권장 · 14:00~18:00 픽업",
+      "name": "삼삼횟집 (포장)",
+      "campaign": "2363871",
+      "reservation": "call30",
+      "reservation_note": "방문 30분 전 미리 연락 필수",
+      "offer": "3만 원 체험권 (회 포장)",
+      "deadline": "2026-12-16",
+      "folder_name": "03_1206_삼삼횟집",
+      "folder_id": "1rVXu5s33H-vgNeZs-_mJOEOvkvhhTCsQ",
+      "tags": [],
+      "warn": "",
+      "bookingStatus": "confirmed",
+      "dayRule": "fixed",
+      "closedDays": [],
+      "timeWindow": "",
+      "give": "3만 원 체험권 (회 포장)",
+      "phone": "010-4191-5675",
+      "cond": [
+        {
+          "t": "24시간 무인매장·포장전문",
+          "hi": false
+        },
+        {
+          "t": "최소 2~3일 전 예약 필수(당일 불가)",
+          "hi": false
+        },
+        {
+          "t": "14:00~18:00 사이 픽업 & 방문 30분 전 미리 연락 필수",
+          "hi": true
+        }
+      ],
+      "todo": [
+        {
+          "t": "사진·영상 15장↑",
+          "hi": false
+        },
+        {
+          "t": "글 1,000자↑",
+          "hi": false
+        },
+        {
+          "t": "지도",
+          "hi": false
+        },
+        {
+          "t": "스폰서배너",
+          "hi": false
+        },
+        {
+          "t": "필수 키워드 24시간무인매장 · 포장전문",
+          "hi": true
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "day": "d1",
+      "time": "17:30",
+      "time_note": "",
+      "name": "동방축산 거제고현점",
+      "campaign": "2361157",
+      "reservation": "confirmed",
+      "reservation_note": "문자 예약 확정",
+      "offer": "4만 원 체험권(2인)",
+      "deadline": "2026-12-15",
+      "folder_name": "02_1206_동방축산_거제고현점",
+      "folder_id": "1UwTSE2WbUAjQZeUX__nBOtujPynDrowV",
+      "tags": [],
+      "warn": "",
+      "bookingStatus": "confirmed",
+      "dayRule": "fixed",
+      "closedDays": [],
+      "timeWindow": "",
+      "give": "4만 원 체험권(2인)",
+      "phone": "010-4923-5942",
+      "cond": [
+        {
+          "t": "화~일 11:00~22:30(수요일 휴무, 주말 가능)",
+          "hi": false
+        },
+        {
+          "t": "12/6 17:30 확정",
+          "hi": false
+        }
+      ],
+      "todo": [
+        {
+          "t": "사진·영상 15장↑",
+          "hi": false
+        },
+        {
+          "t": "글 1,000자↑",
+          "hi": false
+        },
+        {
+          "t": "지도",
+          "hi": false
+        },
+        {
+          "t": "스폰서배너",
+          "hi": false
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "day": "d2",
+      "time": "08:00",
+      "time_note": "",
+      "name": "자갈치시락국",
+      "campaign": "2363205",
+      "reservation": "confirmed",
+      "reservation_note": "전화 예약 확정",
+      "offer": "씨락국 2그릇 + 계란후라이 + 음료 2잔 (2인)",
+      "deadline": "2026-12-16",
+      "folder_name": "04_1207_자갈치시락국",
+      "folder_id": "1MnV2KmkBoeZgqpbE79_u38qGH9vg6Cky",
+      "tags": [],
+      "warn": "",
+      "bookingStatus": "confirmed",
+      "dayRule": "fixed",
+      "closedDays": [],
+      "timeWindow": "",
+      "give": "씨락국 2그릇 + 계란후라이 + 음료 2잔 (2인)",
+      "phone": "010-8994-1175",
+      "cond": [
+        {
+          "t": "2~3일 전 예약",
+          "hi": false
+        },
+        {
+          "t": "12/7 08:00 전화 확정",
+          "hi": false
+        }
+      ],
+      "todo": [
+        {
+          "t": "사진·영상 15장↑",
+          "hi": false
+        },
+        {
+          "t": "글 1,000자↑",
+          "hi": false
+        },
+        {
+          "t": "지도",
+          "hi": false
+        },
+        {
+          "t": "스폰서배너",
+          "hi": false
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "day": "d2",
+      "time": "11:30",
+      "time_note": "",
+      "name": "마소마레",
+      "campaign": "2361479",
+      "reservation": "confirmed",
+      "reservation_note": "문자 예약 확정",
+      "offer": "음료 2잔 + 디저트(브레드) 택1",
+      "deadline": "2026-12-15",
+      "folder_name": "05_1207_마소마레",
+      "folder_id": "1h9OeZeXKmUQV0xZCsaXM_gBEE_vKcl7L",
+      "tags": [],
+      "warn": "",
+      "bookingStatus": "confirmed",
+      "dayRule": "fixed",
+      "closedDays": [],
+      "timeWindow": "",
+      "give": "음료 2잔 + 디저트(브레드) 택1",
+      "phone": "010-4197-4287",
+      "cond": [
+        {
+          "t": "17시 이전만 방문 가능(주말 낮 가능)",
+          "hi": true
+        },
+        {
+          "t": "2~3일 전 예약",
+          "hi": false
+        },
+        {
+          "t": "카운터에 체험단 말씀",
+          "hi": false
+        }
+      ],
+      "todo": [
+        {
+          "t": "사진·영상 15장↑",
+          "hi": false
+        },
+        {
+          "t": "글 1,000자↑",
+          "hi": false
+        },
+        {
+          "t": "지도",
+          "hi": false
+        },
+        {
+          "t": "스폰서배너",
+          "hi": false
+        },
+        {
+          "t": "영수증 리뷰 추가 요청(매장 요청)",
+          "hi": true
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "day": "d2",
+      "time": "12:40",
+      "time_note": "",
+      "name": "구조라 고가네생선구이",
+      "campaign": "2363471",
+      "reservation": "confirmed",
+      "reservation_note": "문자 예약 확정",
+      "offer": "3만 원 체험권",
+      "deadline": "2026-12-16",
+      "folder_name": "06_1207_구조라_고가네생선구이",
+      "folder_id": "1wv50WTFkz35lnVGtRCB26g8ZrszHy4Rt",
+      "tags": [],
+      "warn": "",
+      "bookingStatus": "confirmed",
+      "dayRule": "fixed",
+      "closedDays": [],
+      "timeWindow": "",
+      "give": "3만 원 체험권",
+      "phone": "010-9496-1089",
+      "cond": [
+        {
+          "t": "2~3일 전 예약",
+          "hi": false
+        },
+        {
+          "t": "12/7 12:40 확정",
+          "hi": false
+        }
+      ],
+      "todo": [
+        {
+          "t": "사진·영상 15장↑",
+          "hi": false
+        },
+        {
+          "t": "글 1,000자↑",
+          "hi": false
+        },
+        {
+          "t": "지도",
+          "hi": false
+        },
+        {
+          "t": "스폰서배너",
+          "hi": false
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "day": "tbd",
+      "time": "",
+      "time_note": "",
+      "name": "통영 문화마당충무김밥",
+      "campaign": "2363534",
+      "reservation": "tbd",
+      "reservation_note": "예약 전",
+      "offer": "충무김밥 4인분",
+      "deadline": "2026-12-16",
+      "folder_name": "09_통영_문화마당충무김밥",
+      "folder_id": "1cSlRG6B5B_4WqxL1msLB9TSUpGQQt7sa",
+      "tags": [],
+      "warn": "",
+      "bookingStatus": "pending",
+      "dayRule": "weekend_ok",
+      "closedDays": [
+        "수"
+      ],
+      "timeWindow": "19:00 이전",
+      "region": "통영 동호동",
+      "phone": "",
+      "bookingRule": "",
+      "limitBadges": [
+        "주말 가능",
+        "수요일 휴무",
+        "19시 이후 불가"
+      ],
+      "give": "충무김밥 4인분",
+      "cond": [
+        {
+          "t": "주말 가능 · 수요일 휴무 · 19시 이후 방문 불가",
+          "hi": true
+        },
+        {
+          "t": "통영 동호동",
+          "hi": false
+        }
+      ],
+      "todo": [
+        {
+          "t": "사진·영상 15장↑",
+          "hi": false
+        },
+        {
+          "t": "글 1,000자↑",
+          "hi": false
+        },
+        {
+          "t": "지도",
+          "hi": false
+        },
+        {
+          "t": "스폰서배너",
+          "hi": false
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "day": "tbd",
+      "time": "",
+      "time_note": "",
+      "name": "거제 천안문",
+      "campaign": "2362557",
+      "reservation": "tbd",
+      "reservation_note": "예약 전",
+      "offer": "돌짜장/돌짬뽕 + 미니탕수육 (2인)",
+      "deadline": "2026-12-17",
+      "folder_name": "07_다다음주_거제_천안문",
+      "folder_id": "197ivMtOKaX9e9UduetZEnWWdAUj_BRIJ",
+      "tags": [],
+      "warn": "",
+      "bookingStatus": "pending",
+      "dayRule": "weekday_only",
+      "closedDays": [
+        "토",
+        "일"
+      ],
+      "timeWindow": "월·화·목·금 14:00 이후",
+      "region": "거제 사등면",
+      "phone": "",
+      "bookingRule": "동영상 1개↑ 필수",
+      "limitBadges": [
+        "주말 불가(평일 전용)",
+        "월·화·목·금 14:00 이후만"
+      ],
+      "give": "돌짜장/돌짬뽕 + 미니탕수육 (2인)",
+      "cond": [
+        {
+          "t": "주말 불가(평일 전용) · 월·화·목·금 14:00 이후만 가능",
+          "hi": true
+        },
+        {
+          "t": "거제 사등면 덕호리",
+          "hi": false
+        }
+      ],
+      "todo": [
+        {
+          "t": "동영상 1개 이상 필수",
+          "hi": true
+        },
+        {
+          "t": "해시태그 10개↑",
+          "hi": true
+        },
+        {
+          "t": "사진 15장↑",
+          "hi": false
+        },
+        {
+          "t": "글 1,000자↑",
+          "hi": false
+        },
+        {
+          "t": "지도",
+          "hi": false
+        },
+        {
+          "t": "스폰서배너",
+          "hi": false
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "day": "tbd",
+      "time": "",
+      "time_note": "",
+      "name": "거제 정정식",
+      "campaign": "2364769",
+      "reservation": "tbd",
+      "reservation_note": "2~3일 전 예약 필수",
+      "offer": "4만 원 체험권 (2인)",
+      "deadline": "2026-12-17",
+      "folder_name": "08_다다음주_정정식",
+      "folder_id": "1I3DWXuD6-GtuGfoHw4EsY6S37hOf0HPT",
+      "tags": [],
+      "warn": "",
+      "bookingStatus": "pending",
+      "dayRule": "weekend_ok",
+      "closedDays": [],
+      "timeWindow": "",
+      "region": "거제면 남동리",
+      "phone": "010-5788-3772",
+      "bookingRule": "2~3일 전 예약 필수(당일 불가)",
+      "limitBadges": [
+        "주말·평일 가능",
+        "2~3일 전 예약 필수(당일 불가)"
+      ],
+      "give": "4만 원 체험권 (2인)",
+      "cond": [
+        {
+          "t": "주말/평일 가능 · 최소 2~3일 전 예약 필수(당일 불가)",
+          "hi": true
+        },
+        {
+          "t": "거제면 남동리 29-256",
+          "hi": false
+        }
+      ],
+      "todo": [
+        {
+          "t": "사진·영상 15장↑",
+          "hi": false
+        },
+        {
+          "t": "글 1,000자↑",
+          "hi": false
+        },
+        {
+          "t": "지도",
+          "hi": false
+        },
+        {
+          "t": "스폰서배너",
+          "hi": false
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "day": "tbd",
+      "time": "",
+      "time_note": "",
+      "name": "통영 장방식당",
+      "campaign": "2367380",
+      "reservation": "tbd",
+      "reservation_note": "2~3일 전 예약 필수",
+      "offer": "3만 원 체험권 (2인)",
+      "deadline": "2026-12-21",
+      "folder_name": "10_통영_장방식당",
+      "folder_id": "12kmJum29uPj10PHVJ0wTE-dFj57Cu-pZ",
+      "tags": [],
+      "warn": "",
+      "bookingStatus": "pending",
+      "dayRule": "weekend_ok",
+      "closedDays": [],
+      "timeWindow": "08:00~17:00(재료 소진 시 조기마감)",
+      "region": "통영 봉평동",
+      "phone": "010-2707-5499",
+      "bookingRule": "2~3일 전 예약 필수",
+      "limitBadges": [
+        "주말·평일 가능",
+        "08:00~17:00(재료 소진 시 조기마감)",
+        "2~3일 전 예약 필수"
+      ],
+      "give": "3만 원 체험권 (2인)",
+      "cond": [
+        {
+          "t": "주말/평일 가능 · 08:00~17:00(재료 소진 시 조기마감)",
+          "hi": true
+        },
+        {
+          "t": "2~3일 전 예약 필수(당일 불가)",
+          "hi": true
+        },
+        {
+          "t": "통영 봉평동 4-6",
+          "hi": false
+        }
+      ],
+      "todo": [
+        {
+          "t": "필수 키워드 통영케이블카맛집(제목 1회·본문 3회)",
+          "hi": true
+        },
+        {
+          "t": "사진·영상 15장↑",
+          "hi": false
+        },
+        {
+          "t": "글 1,000자↑",
+          "hi": false
+        },
+        {
+          "t": "지도",
+          "hi": false
+        },
+        {
+          "t": "스폰서배너",
+          "hi": false
+        }
+      ]
+    }
+  ]
+}

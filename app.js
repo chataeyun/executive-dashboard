@@ -15,7 +15,7 @@
   var DRAFT_KEY = "execdash.v4.drafts";
   var TZ = "Asia/Seoul";
   var WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
-  var VIEWS = ["tracks", "crisis", "skills", "brain"];
+  var VIEWS = ["tracks", "crisis", "skills", "brain", "experiences"];
 
   var STATUS = {
     active: { label: "가동 중", cls: "ok", icon: "●" },
@@ -310,6 +310,7 @@
         : "—";
     el("tab-count-skills").textContent = skillsData ? skillsData.skills.length : "—";
     el("tab-count-brain").textContent = brainData ? brainData.entries.length : "—";
+    el("tab-count-experiences").textContent = expData ? expData.items.length : "—";
   }
 
   function setView(name, opts) {
@@ -346,6 +347,7 @@
     if (name === "crisis" && crisisData) renderCrisis();
     if (name === "skills" && skillsData) renderSkills();
     if (name === "brain" && brainData) renderBrain();
+    if (name === "experiences" && expData) renderExperiences();
   }
 
   /* =========================================================
@@ -1942,6 +1944,445 @@
     }
   }
 
+  /* =========================================================
+     ⑥ 체험단 — 방문 순서 폴더 카드 + 구글 드라이브 업로드
+     data/experiences.json · data/drive_config.json
+     ========================================================= */
+  var EXP_KEY = "execdash.v5.experiences";
+  var EXP_CID_KEY = "execdash.v5.drive_client_id";
+  var RES_LABEL = { confirmed: "확정", call30: "30분 전 연락", tbd: "미정" };
+  var expData = null;
+  var driveCfg = { client_id: "", scope: "https://www.googleapis.com/auth/drive" };
+  var expLocal = readMap(EXP_KEY);
+  var expUploads = {};
+  var expDay = "all";
+  var drive = { token: "", expires: 0, client: null, gisPromise: null };
+
+  function expSave() {
+    try { localStorage.setItem(EXP_KEY, JSON.stringify(expLocal)); } catch (e) { /* 무시 */ }
+  }
+
+  function expRec(id) {
+    return expLocal[id] || (expLocal[id] = { visited: false, uploaded: false, posted: false, memo: "" });
+  }
+
+  function expItem(id) {
+    var list = (expData && expData.items) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function expDday(iso) {
+    if (!iso) return { text: "확인 필요", cls: "" };
+    var d = new Date(iso + "T00:00:00+09:00");
+    if (isNaN(d.getTime())) return { text: "확인 필요", cls: "" };
+    var diff = Math.round(dayNumber(kstParts(d)) - dayNumber(kstParts(new Date())));
+    var text = diff === 0 ? "D-day" : diff > 0 ? "D-" + diff : "D+" + Math.abs(diff);
+    return { text: text, cls: diff < 0 ? "over" : diff <= 3 ? "soon" : "" };
+  }
+
+  function expMd(iso) {
+    var m = /^\d{4}-(\d{2})-(\d{2})$/.exec(iso || "");
+    return m ? Number(m[1]) + "/" + Number(m[2]) : "—";
+  }
+
+  function folderUrl(id) {
+    return "https://drive.google.com/drive/folders/" + encodeURIComponent(id);
+  }
+
+  function expMatch(it, f) {
+    if (f === "all") return true;
+    if (f === "pending") return it.bookingStatus === "pending";
+    if (f === "weekend") return it.dayRule === "weekend_ok";
+    if (f === "weekday") return it.dayRule === "weekday_only";
+    return it.day === f;
+  }
+
+  function expPending() {
+    return ((expData && expData.items) || []).filter(function (x) { return x.bookingStatus === "pending"; })
+      .sort(function (a, b) { return (a.deadline || "9999").localeCompare(b.deadline || "9999"); });
+  }
+
+  /* 매장 공개 예약번호만 사용 (본인 번호 금지) */
+  function expPhoneHtml(it) {
+    if (!it.phone) return '<span class="exp-phone is-none">☎ 번호 확인 필요 · 캠페인 #' + esc(it.campaign) + " 안내 확인</span>";
+    var tel = it.phone.replace(/[^0-9]/g, "");
+    return '<a class="exp-phone" href="tel:' + esc(tel) + '">☎ ' + esc(it.phone) + "</a>" +
+      '<button type="button" class="exp-btn exp-btn-quiet exp-copyphone" data-exp-phone="' + esc(it.phone) + '">복사</button>';
+  }
+
+  function expLimitBadges(it) {
+    return (it.limitBadges || []).map(function (t) {
+      var cls = /불가|휴무|전용|필수|조기마감/.test(t) ? " is-limit" : " is-ok";
+      return '<span class="exp-lim' + cls + '">' + esc(t) + "</span>";
+    }).join("");
+  }
+
+  function renderExpPending() {
+    var host = el("exp-pending");
+    if (!host || !expData) return;
+    var list = expPending();
+    if (!list.length) { host.hidden = true; return; }
+    host.hidden = false;
+    host.innerHTML = '<h3 class="exp-pending-title">⏳ 예약 미확정 ' + list.length + '곳 <small>마감 임박순</small></h3><ol class="exp-pending-list">' +
+      list.map(function (it) {
+        var dd = expDday(it.deadline);
+        return '<li class="exp-pending-item"><div class="exp-pending-head"><strong>' + esc(it.name) + "</strong>" +
+          '<span class="exp-dday ' + dd.cls + '">' + esc(dd.text) + " · " + esc(expMd(it.deadline)) + "</span></div>" +
+          '<p class="exp-sub">#' + esc(it.campaign) + (it.region ? " · " + esc(it.region) : "") + (it.bookingRule ? " · " + esc(it.bookingRule) : "") + "</p>" +
+          '<div class="exp-tags">' + expLimitBadges(it) + "</div>" +
+          '<div class="exp-pending-call">' + expPhoneHtml(it) + "</div></li>";
+      }).join("") + "</ol>";
+  }
+
+  function renderExpFilters() {
+    var host = el("exp-filters");
+    if (!host || !expData) return;
+    var items = expData.items;
+    var cnt = function (id) { return items.filter(function (x) { return expMatch(x, id); }).length; };
+    var chips = [
+      { id: "all", label: "전체" },
+      { id: "pending", label: "⏳ 예약 미확정" }
+    ].concat(
+      expData.days.filter(function (d) { return d.id !== "tbd"; }).map(function (d) { return { id: d.id, label: d.label }; }),
+      [{ id: "weekend", label: "🗓️ 주말 가능" }, { id: "weekday", label: "💼 평일만 가능" }]
+    ).map(function (c) { c.n = cnt(c.id); return c; });
+    host.innerHTML = chips.map(function (c) {
+      var on = expDay === c.id;
+      return '<button type="button" class="chip" data-exp-day="' + esc(c.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        esc(c.label) + ' <span class="chip-count">' + c.n + "</span></button>";
+    }).join("");
+  }
+
+  function expSummary() {
+    var items = (expData && expData.items) || [];
+    var n = function (k) { return items.filter(function (it) { return expRec(it.id)[k]; }).length; };
+    el("exp-summary").innerHTML =
+      "<span>방문 <strong>" + n("visited") + "/" + items.length + "</strong></span>" +
+      "<span>사진 업로드 <strong>" + n("uploaded") + "/" + items.length + "</strong></span>" +
+      "<span>후기 발행 <strong>" + n("posted") + "/" + items.length + "</strong></span>";
+  }
+
+  function expTags(it) {
+    var out = (it.tags || []).map(function (t) {
+      if (t === "필수 키워드" && it.keywords && it.keywords.length) return "필수 키워드 · " + it.keywords.join(" · ");
+      return t;
+    });
+    return out.map(function (t) { return '<span class="exp-tag">' + esc(t) + "</span>"; }).join("");
+  }
+
+  function expLines(list) {
+    return '<ul class="exp-lines">' + (list || []).map(function (x) {
+      return "<li" + (x.hi ? ' class="is-hi"' : "") + ">" + esc(x.t) + "</li>";
+    }).join("") + "</ul>";
+  }
+
+  /* 🎁 제공 · ⏰ 조건 · 📝 지시사항 3단 블록 */
+  function expBlocks(it) {
+    var phone = it.phone ? '<div class="exp-pending-call">' + expPhoneHtml(it) + "</div>"
+      : '<div class="exp-pending-call">' + expPhoneHtml(it) + "</div>";
+    return '<div class="exp-blocks">' +
+      '<section class="exp-blk blk-give"><h4>🎁 제공</h4><p class="exp-give">' + esc(it.give || it.offer || "확인 필요") + "</p></section>" +
+      '<section class="exp-blk blk-cond"><h4>⏰ 조건</h4>' + expLines(it.cond) + phone + "</section>" +
+      '<section class="exp-blk blk-todo"><h4>📝 지시사항</h4>' + expLines(it.todo) + "</section>" +
+      "</div>";
+  }
+
+  function renderExpNotice() {
+    var n = el("exp-notice");
+    if (!n || !expData || !expData.meta || !expData.meta.notice) return;
+    n.textContent = "⚠️ " + expData.meta.notice;
+    n.hidden = false;
+  }
+
+  function expCard(it, no) {
+    var rec = expRec(it.id);
+    var dd = expDday(it.deadline);
+    var res = RES_LABEL[it.reservation] ? it.reservation : "tbd";
+    var time = it.time ? it.time : "시간 미정";
+    var done = rec.visited && rec.uploaded && rec.posted;
+    return (
+      '<article class="exp-card' + (done ? " is-done" : "") + '" data-exp="' + esc(it.id) + '">' +
+        '<header class="exp-card-head">' +
+          '<span class="exp-no" aria-label="방문 순서">' + no + "</span>" +
+          '<div class="exp-title"><h3>' + esc(it.name) + "</h3>" +
+            '<p class="exp-sub">#' + esc(it.campaign) + (it.offer ? " · " + esc(it.offer) : "") + "</p></div>" +
+          '<span class="exp-dday ' + dd.cls + '" title="리뷰 마감 ' + esc(expMd(it.deadline)) + '">' + esc(dd.text) + "</span>" +
+        "</header>" +
+        '<div class="exp-meta">' +
+          '<span class="exp-time' + (it.time ? "" : " is-tbd") + '">🕒 ' + esc(time) + (it.time_note ? " <small>" + esc(it.time_note) + "</small>" : "") + "</span>" +
+          '<span class="exp-res res-' + res + '">' + esc(RES_LABEL[res]) + (it.reservation_note && res !== "call30" ? " · " + esc(it.reservation_note) : "") + "</span>" +
+          '<span class="exp-due">리뷰 마감 ' + esc(expMd(it.deadline)) + "</span>" +
+        "</div>" +
+        expBlocks(it) +
+        '<div class="exp-checks">' +
+          [["visited", "방문 완료"], ["uploaded", "사진 업로드 완료"], ["posted", "후기 발행 완료"]].map(function (c) {
+            return '<label class="exp-check"><input type="checkbox" data-exp-check="' + c[0] + '"' + (rec[c[0]] ? " checked" : "") + "><span>" + c[1] + "</span></label>";
+          }).join("") +
+        "</div>" +
+        '<div class="exp-actions">' +
+          '<label class="exp-btn exp-upload">📸 사진·영상 바로 올리기' +
+            '<input type="file" multiple accept="image/*,video/*" data-exp-file hidden></label>' +
+          '<a class="exp-btn exp-btn-quiet" href="' + folderUrl(it.folder_id) + '" target="_blank" rel="noopener noreferrer">📁 드라이브 폴더 열기</a>' +
+        "</div>" +
+        '<ul class="exp-uplist" data-exp-uplist aria-live="polite"></ul>' +
+        '<div class="exp-note">' +
+          '<input type="text" class="exp-input" data-exp-memo maxlength="140" placeholder="한 줄 소감 (예: 국물이 깔끔, 대기 없음)" value="' + esc(rec.memo || "") + '" aria-label="한 줄 소감">' +
+          '<button type="button" class="exp-btn exp-btn-quiet" data-exp-copy>📋 피클 후기 요청 복사</button>' +
+        "</div>" +
+        '<p class="exp-folder">폴더 · ' + esc(it.folder_name) + "</p>" +
+      "</article>"
+    );
+  }
+
+  function renderExperiences() {
+    var host = el("experiences");
+    if (!host || !expData) return;
+    renderExpNotice();
+    renderExpPending();
+    renderExpFilters();
+    expSummary();
+    var badges = expData.badges || [];
+    var html = "";
+    if (expDay === "pending" || expDay === "weekend" || expDay === "weekday") {
+      var flat = expData.items.filter(function (x) { return expMatch(x, expDay); })
+        .sort(function (a, b) { return (a.deadline || "9999").localeCompare(b.deadline || "9999"); });
+      html += '<h3 class="exp-day">' + esc(expDay === "pending" ? "예약 미확정 · 마감순" : expDay === "weekend" ? "주말 가능 · 마감순" : "평일만 가능 · 마감순") + "</h3>";
+      flat.forEach(function (it) { html += expCard(it, expData.items.indexOf(it) + 1); });
+      host.innerHTML = html;
+      Object.keys(expUploads).forEach(expPaintUploads);
+      return;
+    }
+    expData.days.forEach(function (day) {
+      if (expDay !== "all" && expDay !== day.id) return;
+      var items = expData.items.filter(function (x) { return x.day === day.id; });
+      if (!items.length) return;
+      html += '<h3 class="exp-day">' + esc(day.short) + (day.place ? " · " + esc(day.place) : "") + "</h3>";
+      items.forEach(function (it) {
+        html += expCard(it, expData.items.indexOf(it) + 1);
+        badges.forEach(function (b) {
+          if (b.after === it.id && b.day === day.id) {
+            html += '<div class="exp-badge"><span>' + esc(b.icon) + " " + esc(b.time) + " " + esc(b.label) + "</span><small>" + esc(b.note || "") + "</small></div>";
+          }
+        });
+      });
+    });
+    host.innerHTML = html;
+    Object.keys(expUploads).forEach(expPaintUploads);
+  }
+
+  /* ---------- 드라이브 업로드 ---------- */
+  function expSetAuthState(msg) {
+    var n = el("exp-auth-state");
+    if (n) n.textContent = msg;
+  }
+
+  function expClientId() {
+    var v = "";
+    try { v = localStorage.getItem(EXP_CID_KEY) || ""; } catch (e) { /* 무시 */ }
+    return (v || driveCfg.client_id || "").trim();
+  }
+
+  function expLoadGis() {
+    if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+    if (drive.gisPromise) return drive.gisPromise;
+    drive.gisPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "https://accounts.google.com/gsi/client";
+      s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { drive.gisPromise = null; reject(new Error("GIS load failed")); };
+      document.head.appendChild(s);
+    });
+    return drive.gisPromise;
+  }
+
+  // 토큰 확보: 유효하면 즉시, 아니면 로그인 팝업 (사용자 동작 안에서 호출할 것)
+  function expEnsureToken() {
+    if (drive.token && Date.now() < drive.expires - 30000) return Promise.resolve(drive.token);
+    var cid = expClientId();
+    if (!cid) return Promise.reject(new Error("noclient"));
+    return expLoadGis().then(function () {
+      return new Promise(function (resolve, reject) {
+        drive.client = google.accounts.oauth2.initTokenClient({
+          client_id: cid,
+          scope: driveCfg.scope,
+          callback: function (resp) {
+            if (resp && resp.access_token) {
+              drive.token = resp.access_token;
+              drive.expires = Date.now() + (Number(resp.expires_in) || 3600) * 1000;
+              expSetAuthState("로그인됨 · 업로드 가능");
+              resolve(drive.token);
+            } else {
+              reject(new Error((resp && resp.error) || "auth"));
+            }
+          },
+          error_callback: function (err) { reject(new Error((err && err.type) || "auth")); }
+        });
+        drive.client.requestAccessToken({ prompt: drive.token ? "" : "consent" });
+      });
+    });
+  }
+
+  function expPaintUploads(id) {
+    var card = document.querySelector('.exp-card[data-exp="' + id + '"]');
+    var list = expUploads[id];
+    if (!card || !list) return;
+    card.querySelector("[data-exp-uplist]").innerHTML = list.map(function (u) {
+      var tail = u.state === "done" ? "✅ 완료" : u.state === "error" ? "⚠️ " + esc(u.err || "실패") : u.pct + "%";
+      return '<li class="exp-up ' + u.state + '"><span class="exp-up-name">' + esc(u.name) + "</span>" +
+        '<span class="exp-up-bar"><i style="width:' + (u.state === "done" ? 100 : u.pct) + '%"></i></span><span class="exp-up-state">' + tail + "</span></li>";
+    }).join("");
+  }
+
+  function expSendOne(file, folderId, token, onPct) {
+    return new Promise(function (resolve, reject) {
+      var meta = { name: file.name, parents: [folderId] };
+      var fail = function (xhr) { reject(new Error(xhr.status === 401 ? "로그인 만료" : xhr.status === 404 ? "폴더 권한 없음" : "HTTP " + xhr.status)); };
+      var track = function (xhr) {
+        xhr.upload.onprogress = function (e) { if (e.lengthComputable) onPct(Math.round((e.loaded / e.total) * 100)); };
+        xhr.onerror = function () { reject(new Error("네트워크 오류")); };
+      };
+      if (file.size <= 5 * 1024 * 1024) {
+        var b = "execdash" + Date.now().toString(36);
+        var body = new Blob([
+          "--" + b + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify(meta) + "\r\n",
+          "--" + b + "\r\nContent-Type: " + (file.type || "application/octet-stream") + "\r\n\r\n",
+          file, "\r\n--" + b + "--"
+        ]);
+        var x = new XMLHttpRequest();
+        x.open("POST", "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,name");
+        x.setRequestHeader("Authorization", "Bearer " + token);
+        x.setRequestHeader("Content-Type", "multipart/related; boundary=" + b);
+        track(x);
+        x.onload = function () { x.status >= 200 && x.status < 300 ? resolve() : fail(x); };
+        x.send(body);
+        return;
+      }
+      // 5MB 초과(주로 영상): 재개형 업로드
+      var init = new XMLHttpRequest();
+      init.open("POST", "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id,name");
+      init.setRequestHeader("Authorization", "Bearer " + token);
+      init.setRequestHeader("Content-Type", "application/json; charset=UTF-8");
+      init.setRequestHeader("X-Upload-Content-Type", file.type || "application/octet-stream");
+      init.onerror = function () { reject(new Error("네트워크 오류")); };
+      init.onload = function () {
+        var loc = init.getResponseHeader("Location");
+        if (init.status !== 200 || !loc) return fail(init);
+        var put = new XMLHttpRequest();
+        put.open("PUT", loc);
+        track(put);
+        put.onload = function () { put.status >= 200 && put.status < 300 ? resolve() : fail(put); };
+        put.send(file);
+      };
+      init.send(JSON.stringify(meta));
+    });
+  }
+
+  function expUploadFiles(id, fileList) {
+    var it = expItem(id);
+    var files = Array.prototype.slice.call(fileList || []);
+    if (!it || !files.length) return;
+    if (!expClientId()) {
+      toast("OAuth 설정 전입니다. '📁 드라이브 폴더 열기'로 올려 주세요.");
+      var panel = el("exp-auth");
+      if (panel) { panel.hidden = false; el("exp-auth-toggle").setAttribute("aria-expanded", "true"); }
+      return;
+    }
+    var list = expUploads[id] = (expUploads[id] || []).filter(function (u) { return u.state !== "done"; });
+    var entries = files.map(function (f) { var u = { name: f.name, pct: 0, state: "wait" }; list.push(u); return u; });
+    expPaintUploads(id);
+    expEnsureToken().then(function (token) {
+      return files.reduce(function (chain, f, i) {
+        return chain.then(function () {
+          var u = entries[i];
+          u.state = "up";
+          return expSendOne(f, it.folder_id, token, function (p) { u.pct = p; expPaintUploads(id); })
+            .then(function () { u.state = "done"; }, function (err) { u.state = "error"; u.err = err.message; })
+            .then(function () { expPaintUploads(id); });
+        });
+      }, Promise.resolve());
+    }).then(function () {
+      var ok = entries.filter(function (u) { return u.state === "done"; }).length;
+      if (ok) {
+        expRec(id).uploaded = true;
+        expSave();
+        expSummary();
+        var cb = document.querySelector('.exp-card[data-exp="' + id + '"] [data-exp-check="uploaded"]');
+        if (cb) cb.checked = true;
+      }
+      toast(ok + "/" + entries.length + "개 업로드 완료 · " + it.name);
+    }, function (err) {
+      entries.forEach(function (u) { u.state = "error"; u.err = "로그인 실패"; });
+      expPaintUploads(id);
+      toast("구글 로그인에 실패했습니다. 폴더 열기 버튼으로 올려 주세요.");
+    });
+  }
+
+  function expRequestText(it) {
+    var rec = expRec(it.id);
+    return "[체험단 후기 요청] " + it.name + " · " + (rec.uploaded ? "폴더 업로드 완료" : "폴더 업로드 대기") +
+      " (" + it.folder_name + ") · 소감: " + ((rec.memo || "").trim() || "없음");
+  }
+
+  function bindExperiences() {
+    var view = el("view-experiences");
+    if (!view) return;
+    view.addEventListener("click", function (e) {
+      var chip = e.target.closest("[data-exp-day]");
+      if (chip) { expDay = chip.getAttribute("data-exp-day"); renderExperiences(); return; }
+      var ph = e.target.closest("[data-exp-phone]");
+      if (ph) { copyText(ph.getAttribute("data-exp-phone"), "예약 번호를 복사했습니다"); return; }
+      var card = e.target.closest(".exp-card");
+      if (e.target.closest("[data-exp-copy]") && card) {
+        var it = expItem(card.getAttribute("data-exp"));
+        if (it) copyText(expRequestText(it), "후기 요청 문구를 복사했습니다");
+        return;
+      }
+      if (e.target.closest("#exp-auth-toggle")) {
+        var p = el("exp-auth");
+        p.hidden = !p.hidden;
+        el("exp-auth-toggle").setAttribute("aria-expanded", p.hidden ? "false" : "true");
+        el("exp-client-id").value = expClientId();
+        return;
+      }
+      if (e.target.closest("#exp-client-save")) {
+        var v = el("exp-client-id").value.trim();
+        try { v ? localStorage.setItem(EXP_CID_KEY, v) : localStorage.removeItem(EXP_CID_KEY); } catch (er) { /* 무시 */ }
+        expSetAuthState(expClientId() ? "클라이언트 ID 저장됨 · 로그인 필요" : "연동 전 · 직링크 모드");
+        toast("저장했습니다");
+        return;
+      }
+      if (e.target.closest("#exp-signin")) {
+        expEnsureToken().then(function () { toast("로그인됨"); }, function (err) {
+          toast(err.message === "noclient" ? "먼저 클라이언트 ID를 저장하세요" : "로그인에 실패했습니다");
+        });
+      }
+    });
+    view.addEventListener("change", function (e) {
+      var card = e.target.closest(".exp-card");
+      if (!card) return;
+      var id = card.getAttribute("data-exp");
+      var key = e.target.getAttribute("data-exp-check");
+      if (key) {
+        expRec(id)[key] = e.target.checked;
+        expSave();
+        expSummary();
+        card.classList.toggle("is-done", !!(expRec(id).visited && expRec(id).uploaded && expRec(id).posted));
+      } else if (e.target.hasAttribute("data-exp-file")) {
+        expUploadFiles(id, e.target.files);
+        e.target.value = "";
+      }
+    });
+    view.addEventListener("input", function (e) {
+      var card = e.target.closest(".exp-card");
+      if (card && e.target.hasAttribute("data-exp-memo")) {
+        expRec(card.getAttribute("data-exp")).memo = e.target.value;
+        expSave();
+      }
+    });
+  }
+
   /* ---------- 시작 ---------- */
   function fetchJson(path) {
     return fetch(path, { cache: "no-store" }).then(function (res) {
@@ -2015,12 +2456,20 @@
         if (window.console && console.error) console.error("[dashboard] brain", err);
         el("brain-fallback").hidden = false;
         return null;
-      })
+      }),
+      fetchJson("data/experiences.json").catch(function (err) {
+        if (window.console && console.error) console.error("[dashboard] experiences", err);
+        el("exp-fallback").hidden = false;
+        return null;
+      }),
+      fetchJson("data/drive_config.json").catch(function () { return null; })
     ]).then(function (results) {
       statusData = results[0];
       crisisData = results[1];
       skillsData = results[2];
       brainData = results[3];
+      expData = results[4] && Array.isArray(results[4].items) ? results[4] : null;
+      if (results[5]) driveCfg = { client_id: results[5].client_id || "", scope: results[5].scope || driveCfg.scope };
 
       if (statusData && Array.isArray(statusData.tracks)) {
         statusData.tracks.forEach(function (t) { t.checklist = t.checklist || []; });
@@ -2037,6 +2486,12 @@
         renderBrainFilters();
         renderBrain();
       }
+      if (expData) {
+        el("exp-intro").textContent = (expData.meta || {}).intro || el("exp-intro").textContent;
+        renderExperiences();
+      }
+      bindExperiences();
+      expSetAuthState(expClientId() ? "클라이언트 ID 저장됨 · 로그인 필요" : "연동 전 · 직링크 모드");
       renderTabCounts();
       var startView = initialView();
       var startTrack = statusData && Array.isArray(statusData.tracks) ? initialTrack() : "all";

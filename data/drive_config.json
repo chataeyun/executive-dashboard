@@ -1,0 +1,5 @@
+{
+  "client_id": "",
+  "scope": "https://www.googleapis.com/auth/drive",
+  "_note": "OAuth 웹 클라이언트 ID(공개 가능한 값)만 입력. 비워 두면 화면의 설정 칸에 넣은 값(브라우저 저장)을 씁니다. 외부에서 만든 폴더에 올리려면 drive 스코프가 필요합니다(drive.file은 앱이 만든 폴더만 가능)."
+}

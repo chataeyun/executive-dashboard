@@ -7,7 +7,7 @@
 <meta name="description" content="메인 비서와 서브 워커가 7개 트랙을 어떻게 나눠 진행하는지, 반복 업무 스킬과 지식 문서까지 한 화면에서 보는 통합 관제 대시보드입니다.">
 <title>AI 비서실 통합 관제탑</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1220'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%235b8cff' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%233fd0d4'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 <div class="aurora" aria-hidden="true"></div>
@@ -55,8 +55,13 @@
       <span class="viewtab-label">세컨드 브레인</span>
       <span class="viewtab-count" id="tab-count-brain">—</span>
     </button>
-  </nav>
-</header>
+    <button type="button" class="viewtab" id="tab-experiences" role="tab" data-view="experiences"
+            aria-selected="false" aria-controls="view-experiences" tabindex="-1">
+      <span class="viewtab-ico" aria-hidden="true">🍽️</span>
+      <span class="viewtab-label">체험단</span>
+      <span class="viewtab-count" id="tab-count-experiences">—</span>
+    </button>
+  </nav></header>
 
 <main class="app-shell">
 
@@ -156,6 +161,40 @@
       <p><code>data/brain.json</code>을 불러오지 못했습니다. 간단한 서버로 열어 주세요.</p>
     </section>
   </section>
+
+  <!-- ─────────────── 5. 체험단 ─────────────── -->
+  <section class="view" id="view-experiences" role="tabpanel" aria-labelledby="tab-experiences" hidden>
+    <div class="view-head">
+      <div class="view-head-text">
+        <h2 class="view-title">🍽️ 체험단</h2>
+        <p class="view-desc" id="exp-intro">여행 동선 순서대로 방문할 매장과 전용 드라이브 폴더입니다.</p>
+      </div>
+      <div class="exp-top-actions">
+        <a class="exp-btn" id="exp-parent-link" href="https://drive.google.com/drive/folders/1NrLQfeN9ivV-Fr7xfYwp37LYem8AqVPN" target="_blank" rel="noopener noreferrer">📂 체험단_사진 전체 폴더</a>
+        <button type="button" class="exp-btn exp-btn-quiet" id="exp-auth-toggle" aria-expanded="false" aria-controls="exp-auth">⚙️ 드라이브 연동</button>
+      </div>
+    </div>
+
+    <section class="exp-auth" id="exp-auth" hidden aria-label="구글 드라이브 연동 설정">
+      <p class="exp-auth-desc">관제탑에서 바로 올리려면 Google OAuth 웹 클라이언트 ID가 필요합니다. 승인된 자바스크립트 원본에 이 페이지 주소를 등록하세요. 설정 전에는 <strong>📁 드라이브 폴더 열기</strong> 버튼으로 앱에서 올리면 됩니다.</p>
+      <div class="exp-auth-row">
+        <input type="text" id="exp-client-id" class="exp-input" placeholder="클라이언트 ID (xxxx.apps.googleusercontent.com)" autocomplete="off" spellcheck="false" aria-label="OAuth 클라이언트 ID">
+        <button type="button" class="exp-btn" id="exp-client-save">저장</button>
+        <button type="button" class="exp-btn exp-btn-quiet" id="exp-signin">구글 로그인</button>
+      </div>
+      <p class="exp-auth-state" id="exp-auth-state">연동 전 · 직링크 모드</p>
+    </section>
+
+    <p class="exp-notice" id="exp-notice" role="note" hidden></p>
+    <section class="exp-pending" id="exp-pending" aria-label="예약 미확정 빠른 확인" hidden></section>
+    <div class="chip-row chip-row-cat" id="exp-filters" role="group" aria-label="일정 구분"></div>
+    <div class="exp-summary" id="exp-summary" aria-live="polite"></div>
+    <div class="exp-list" id="experiences" aria-label="체험단 폴더 카드"></div>
+    <section id="exp-fallback" class="fallback" hidden>
+      <h2>체험단 데이터를 읽지 못했습니다</h2>
+      <p><code>data/experiences.json</code>을 불러오지 못했습니다. 간단한 서버로 열어 주세요.</p>
+    </section>
+  </section>
 </main>
 
 <footer class="foot">
@@ -170,6 +209,6 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
