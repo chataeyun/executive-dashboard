@@ -62,7 +62,7 @@
       "closedDays": [],
       "timeWindow": "",
       "give": "국밥 2인",
-      "phone": "010-9337-9677",
+      "phone": "010-****-9677",
       "cond": [
         {
           "t": "2~3일 전 예약",
@@ -112,7 +112,7 @@
       "closedDays": [],
       "timeWindow": "",
       "give": "3만 원 체험권 (회 포장)",
-      "phone": "010-4191-5675",
+      "phone": "010-****-5675",
       "cond": [
         {
           "t": "24시간 무인매장·포장전문",
@@ -170,7 +170,7 @@
       "closedDays": [],
       "timeWindow": "",
       "give": "4만 원 체험권(2인)",
-      "phone": "010-4923-5942",
+      "phone": "010-****-5942",
       "cond": [
         {
           "t": "화~일 11:00~22:30(수요일 휴무, 주말 가능)",
@@ -220,7 +220,7 @@
       "closedDays": [],
       "timeWindow": "",
       "give": "씨락국 2그릇 + 계란후라이 + 음료 2잔 (2인)",
-      "phone": "010-8994-1175",
+      "phone": "010-****-1175",
       "cond": [
         {
           "t": "2~3일 전 예약",
@@ -270,7 +270,7 @@
       "closedDays": [],
       "timeWindow": "",
       "give": "음료 2잔 + 디저트(브레드) 택1",
-      "phone": "010-4197-4287",
+      "phone": "010-****-4287",
       "cond": [
         {
           "t": "17시 이전만 방문 가능(주말 낮 가능)",
@@ -328,7 +328,7 @@
       "closedDays": [],
       "timeWindow": "",
       "give": "3만 원 체험권",
-      "phone": "010-9496-1089",
+      "phone": "010-****-1089",
       "cond": [
         {
           "t": "2~3일 전 예약",
@@ -363,13 +363,13 @@
       "day": "tbd",
       "time": "",
       "time_note": "",
-      "name": "통영 문화마당충무김밥",
+      "name": "문화마당충무김밥",
       "campaign": "2363534",
       "reservation": "tbd",
       "reservation_note": "예약 전",
       "offer": "충무김밥 4인분",
       "deadline": "2026-12-16",
-      "folder_name": "09_통영_문화마당충무김밥",
+      "folder_name": "09_문화마당충무김밥",
       "folder_id": "1cSlRG6B5B_4WqxL1msLB9TSUpGQQt7sa",
       "tags": [],
       "warn": "",
@@ -379,7 +379,7 @@
         "수"
       ],
       "timeWindow": "19:00 이전",
-      "region": "통영 동호동",
+      "region": "경남권 시내",
       "phone": "",
       "bookingRule": "",
       "limitBadges": [
@@ -394,7 +394,7 @@
           "hi": true
         },
         {
-          "t": "통영 동호동",
+          "t": "경남권 시내",
           "hi": false
         }
       ],
@@ -504,7 +504,7 @@
       "closedDays": [],
       "timeWindow": "",
       "region": "거제면 남동리",
-      "phone": "010-5788-3772",
+      "phone": "010-****-3772",
       "bookingRule": "2~3일 전 예약 필수(당일 불가)",
       "limitBadges": [
         "주말·평일 가능",
@@ -545,13 +545,13 @@
       "day": "tbd",
       "time": "",
       "time_note": "",
-      "name": "통영 장방식당",
+      "name": "장방식당",
       "campaign": "2367380",
       "reservation": "tbd",
       "reservation_note": "2~3일 전 예약 필수",
       "offer": "3만 원 체험권 (2인)",
       "deadline": "2026-12-21",
-      "folder_name": "10_통영_장방식당",
+      "folder_name": "10_장방식당",
       "folder_id": "12kmJum29uPj10PHVJ0wTE-dFj57Cu-pZ",
       "tags": [],
       "warn": "",
@@ -559,8 +559,8 @@
       "dayRule": "weekend_ok",
       "closedDays": [],
       "timeWindow": "08:00~17:00(재료 소진 시 조기마감)",
-      "region": "통영 봉평동",
-      "phone": "010-2707-5499",
+      "region": "경남권 시내",
+      "phone": "010-****-5499",
       "bookingRule": "2~3일 전 예약 필수",
       "limitBadges": [
         "주말·평일 가능",
@@ -578,13 +578,13 @@
           "hi": true
         },
         {
-          "t": "통영 봉평동 4-6",
+          "t": "경남권 시내·케이블카 인근",
           "hi": false
         }
       ],
       "todo": [
         {
-          "t": "필수 키워드 통영케이블카맛집(제목 1회·본문 3회)",
+          "t": "필수 키워드 '지역명+케이블카맛집' 제목 1회·본문 3회(원문은 비공개 대장)",
           "hi": true
         },
         {
