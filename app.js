@@ -2006,6 +2006,7 @@
   /* 매장 공개 예약번호만 사용 (본인 번호 금지) */
   function expPhoneHtml(it) {
     if (!it.phone) return '<span class="exp-phone is-none">☎ 번호 확인 필요 · 캠페인 #' + esc(it.campaign) + " 안내 확인</span>";
+    if (it.phone.indexOf("*") >= 0) return '<span class="exp-phone is-none">☎ ' + esc(it.phone) + " · 전체 번호는 비공개 대장</span>";
     var tel = it.phone.replace(/[^0-9]/g, "");
     return '<a class="exp-phone" href="tel:' + esc(tel) + '">☎ ' + esc(it.phone) + "</a>" +
       '<button type="button" class="exp-btn exp-btn-quiet exp-copyphone" data-exp-phone="' + esc(it.phone) + '">복사</button>';
