@@ -3187,3 +3187,25 @@ code.path {
   .blk-todo{background:#271a40;border-color:#5a4390}
   .exp-lines li.is-hi{color:#ff9d8f}
 }
+
+/* 🔄 새로고침 버튼 (상단 헤더) */
+.refresh-btn {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  padding: 6px 12px;
+  min-height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(120, 150, 255, 0.55);
+  background: linear-gradient(135deg, #5b8cff, #3fa7d6);
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.refresh-btn:hover { filter: brightness(1.1); }
+.refresh-btn:active { transform: scale(0.97); }
+.refresh-btn:focus-visible { outline: 2px solid var(--accent, #5b8cff); outline-offset: 2px; }
+.refresh-btn:disabled { opacity: 0.7; cursor: progress; }
+.refresh-btn.is-loading { animation: refresh-pulse 0.8s ease-in-out infinite; }
+@keyframes refresh-pulse { 50% { opacity: 0.5; } }

@@ -7,7 +7,7 @@
 <meta name="description" content="메인 비서와 서브 워커가 7개 트랙을 어떻게 나눠 진행하는지, 반복 업무 스킬과 지식 문서까지 한 화면에서 보는 통합 관제 대시보드입니다.">
 <title>AI 비서실 통합 관제탑</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1220'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%235b8cff' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%233fd0d4'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=20261201">
 </head>
 <body>
 <div class="aurora" aria-hidden="true"></div>
@@ -27,6 +27,7 @@
         마지막 동기화 <strong id="sync-time">—</strong>
       </span>
       <span class="tag-public">🔒 공개 배포용</span>
+      <button type="button" class="refresh-btn" id="refresh-btn" title="캐시를 우회해 최신 화면으로 다시 불러옵니다" aria-label="새로고침 (캐시 우회)">🔄 새로고침</button>
     </div>
   </div>
 
@@ -209,6 +210,6 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=9"></script>
+<script src="app.js?v=20261201"></script>
 </body>
 </html>

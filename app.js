@@ -2385,9 +2385,21 @@
 
   /* ---------- 시작 ---------- */
   function fetchJson(path) {
-    return fetch(path, { cache: "no-store" }).then(function (res) {
+    var bust = path + (path.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now();
+    return fetch(bust, { cache: "no-store" }).then(function (res) {
       if (!res.ok) throw new Error("HTTP " + res.status + " " + path);
       return res.json();
+    });
+  }
+
+  /* 🔄 새로고침: 해시 유지 + ?v=타임스탬프로 캐시 우회 강제 리로드 */
+  function bindRefresh() {
+    var btn = document.getElementById("refresh-btn");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      btn.disabled = true;
+      btn.classList.add("is-loading");
+      location.replace(location.pathname + "?v=" + Date.now() + (location.hash || ""));
     });
   }
 
@@ -2504,10 +2516,12 @@
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () {
       start();
+      bindRefresh();
       bindScrollCompact();
     });
   } else {
     start();
+    bindRefresh();
     bindScrollCompact();
   }
 })();
