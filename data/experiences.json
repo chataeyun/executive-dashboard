@@ -2,7 +2,7 @@
   "meta": {
     "title": "체험단 방문 스케줄 · 폴더",
     "intro": "여행 동선 순서대로 방문할 매장과 전용 드라이브 폴더를 정리했습니다. 사진·영상은 매장 카드에서 바로 올립니다. 예약 번호는 공개 화면에 싣지 않으며 전체 번호는 비공개 대장에서 확인합니다.",
-    "updated": "2026-12-01",
+    "updated": "2026-12-02",
     "parent_folder_name": "체험단_사진",
     "parent_folder_id": "1NrLQfeN9ivV-Fr7xfYwp37LYem8AqVPN",
     "review_rule": "사진·영상 15장↑ · 1,000자↑ · 지도·스폰서배너",
@@ -602,6 +602,86 @@
         {
           "t": "스폰서배너",
           "hi": false
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "day": "tbd",
+      "time": "",
+      "time_note": "",
+      "name": "화연각",
+      "campaign": "1561154",
+      "reservation": "tbd",
+      "reservation_note": "당일 예약·방문 가능",
+      "offer": "3만 원 식사권",
+      "deadline": "2026-12-17",
+      "folder_name": "11_화연각",
+      "folder_id": "1dQ8EEpgpAuFL3k6k8VYIPR0uy55s7qns",
+      "tags": [],
+      "warn": "",
+      "bookingStatus": "pending",
+      "dayRule": "weekend_ok",
+      "closedDays": [
+        "화"
+      ],
+      "timeWindow": "12:00~20:30",
+      "region": "사천 사남면",
+      "phone": "010-****-3635",
+      "bookingRule": "당일 예약 가능 · 체험기간 12/3~12/17",
+      "limitBadges": [
+        "주말 가능",
+        "화요일 불가",
+        "브레이크 15:00~16:30",
+        "당일 예약 가능"
+      ],
+      "give": "3만 원 식사권",
+      "cond": [
+        {
+          "t": "월·수·목·금·토·일 12:00~20:30 · 화요일 휴무/불가 · 브레이크 15:00~16:30",
+          "hi": true
+        },
+        {
+          "t": "당일 예약·방문 가능 (담당자와 일정 조율)",
+          "hi": true
+        },
+        {
+          "t": "경남 사천시 사남면 사천대로 1600 (월성리)",
+          "hi": false
+        },
+        {
+          "t": "체험기간 12/3~12/17 · 리뷰 마감 12/17",
+          "hi": false
+        }
+      ],
+      "todo": [
+        {
+          "t": "필수 키워드 '사천 맛집·남해 삼천포 여행코·사천 중식 맛집'",
+          "hi": true
+        },
+        {
+          "t": "사진 15장↑",
+          "hi": false
+        },
+        {
+          "t": "글 1,000자↑",
+          "hi": false
+        },
+        {
+          "t": "지도 첨부",
+          "hi": false
+        },
+        {
+          "t": "동영상 또는 GIF",
+          "hi": true
+        },
+        {
+          "t": "공정위 배너",
+          "hi": false
+        },
+        {
+          "t": "돌판짜장·코스요리·도전짜장 홍보",
+          "hi": true
         }
       ]
     }
