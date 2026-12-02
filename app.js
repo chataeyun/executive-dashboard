@@ -619,6 +619,10 @@
     });
     var items = all.slice(0, 3);
     var nxt = fmtWhen(track.next_run && track.next_run.at, track.next_run && track.next_run.label);
+    var rn = nextRoadItem(track);
+    var roadChip = rn && rn.start
+      ? '<div class=ov-road>🚀 다음 카드 ' + esc(ddayLabel(rn.start)) + " · " + esc(rn.start) + "</div>"
+      : "";
     return (
       '<article class="ov-card" data-open="' + esc(track.id) + '"' +
         ' style="--accent:' + esc(track.accent || "#5b8cff") + '"' +
@@ -651,6 +655,7 @@
             .join("") +
           (f.items > items.length ? '<li class="ov-more">외 ' + (f.items - items.length) + "건 더 추적 중</li>" : "") +
         "</ul>" +
+        roadChip +
         '<div class="ov-foot">' +
           '<span class="ov-next">다음 ' + esc(nxt) + "</span>" +
           '<span class="ov-counts">추적 ' + f.items + " · 미결 " + f.open + "</span>" +
@@ -819,13 +824,109 @@
   }
 
   /* ---------- 카드 풍차(churn) 전용 섹션 ---------- */
-  function ddayLabel(day) {
-    if (!day) return "확인 필요";
+  function ddayDiff(day) {
+    if (!day) return null;
     var d = new Date(day + "T00:00:00+09:00");
-    if (isNaN(d.getTime())) return "확인 필요";
-    var diff = Math.round(dayNumber(kstParts(d)) - dayNumber(kstParts(new Date())));
+    if (isNaN(d.getTime())) return null;
+    return Math.round(dayNumber(kstParts(d)) - dayNumber(kstParts(new Date())));
+  }
+
+  function ddayLabel(day) {
+    var diff = ddayDiff(day);
+    if (diff === null) return "확인 필요";
     if (diff === 0) return "D-day";
     return diff > 0 ? "D-" + diff : "D+" + Math.abs(diff);
+  }
+
+  var WEEKDAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
+
+  function dayWithWeekday(day) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day || "");
+    if (!m || ddayDiff(day) === null) return "날짜 확인 필요";
+    return day + " (" + WEEKDAYS_KO[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] + ")";
+  }
+
+  function nextRoadItem(track) {
+    var rm = track && track.churn && track.churn.roadmap;
+    var items = (rm && rm.items) || [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].state !== "done") return items[i];
+    }
+    return null;
+  }
+
+  function renderChurnRoadmap(c) {
+    var items = (c.roadmap && c.roadmap.items) || [];
+    if (!items.length) return "";
+    var nx = null;
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].state !== "done") { nx = items[i]; break; }
+    }
+    var hero;
+    if (nx) {
+      var diff = ddayDiff(nx.start);
+      var cls = diff === null ? "" : diff < 0 ? " is-past" : diff <= 14 ? " is-urgent" : "";
+      var label = ddayLabel(nx.start) + (diff !== null && diff < 0 ? " 늦음" : "");
+      var sub = [];
+      if (nx.target) sub.push("발급 목표 " + nx.target);
+      if (nx.owner) sub.push(nx.owner);
+      hero =
+        '<div class="churn-hero">' +
+          '<span class="churn-hero-kicker">🚀 다음 카드 준비</span>' +
+          '<strong class="churn-hero-title">' + esc(nx.no) + "번 타자 · " + esc(nx.quarter) + "</strong>" +
+          '<span class="churn-hero-date">' + esc(dayWithWeekday(nx.start)) + "</span>" +
+          '<span class="churn-hero-dday' + cls + '">' + esc(label) + "</span>" +
+          (sub.length ? '<p class="churn-hero-sub">' + esc(sub.join(" · ")) + "</p>" : "") +
+        "</div>";
+    } else {
+      hero =
+        '<div class="churn-hero">' +
+          '<span class="churn-hero-kicker">🚀 다음 카드 준비</span>' +
+          '<strong class="churn-hero-title">로드맵 전체 발급 완료</strong>' +
+        "</div>";
+    }
+    var rows = items.map(function (it) {
+      var state = it.state === "next" ? "next" : it.state === "done" ? "done" : "planned";
+      var when = "준비 시작 " + dayWithWeekday(it.start) + (it.target ? " → 발급 목표 " + it.target : "");
+      var badge = it.state === "done"
+        ? '<span class="churn-dday" aria-label="발급 완료">✔</span>'
+        : '<span class="churn-dday">' + esc(ddayLabel(it.start)) + "</span>";
+      return (
+        '<li class="churn-road-item ' + state + '">' +
+          '<span class="churn-road-no">' + esc(it.no) + "</span>" +
+          '<div class="churn-road-body">' +
+            "<strong>" + esc(it.no) + "번 타자 · " + esc(it.quarter) + "</strong>" +
+            '<span class="churn-road-when">' + esc(when) + "</span>" +
+            (it.owner ? '<span class="churn-road-owner">명의 · ' + esc(it.owner) + "</span>" : "") +
+            (it.expect ? '<span class="churn-road-expect">예상 · ' + esc(it.expect) + "</span>" : "") +
+            (it.condition ? '<span class="churn-road-cond">조건 · ' + esc(it.condition) + "</span>" : "") +
+          "</div>" + badge +
+        "</li>"
+      );
+    }).join("");
+    return hero + '<h3 class="dsec-title">🗺️ 분기별 로드맵</h3><ol class="churn-road">' + rows + "</ol>";
+  }
+
+  function renderChurnCooldowns(c) {
+    var items = (c.cooldowns && c.cooldowns.items) || [];
+    if (!items.length) return "";
+    return (
+      '<h3 class="dsec-title">⏳ 해지 · 쿨타임 시계</h3><ul class="churn-cools">' +
+      items.map(function (it) {
+        var hasDate = ddayDiff(it.cancel_from) !== null;
+        var key = it.role === "핵심 회전축" ? " key" : "";
+        return (
+          "<li>" +
+            '<div class="churn-cool-top"><strong>' + esc(it.name) + "</strong>" +
+              (hasDate ? '<span class="churn-dday">' + esc(ddayLabel(it.cancel_from)) + "</span>" : "") +
+            "</div>" +
+            '<span class="churn-cool-when">' + esc(it.cancel_label || "확인 필요") + "</span>" +
+            (it.reenter ? '<span class="churn-cool-reenter">' + esc(it.reenter) + "</span>" : "") +
+            (it.role ? '<span class="churn-cool-role' + key + '">' + esc(it.role) + "</span>" : "") +
+          "</li>"
+        );
+      }).join("") + "</ul>"
+    );
   }
 
   function renderChurn(track) {
@@ -843,6 +944,7 @@
     ];
     return (
       '<section class="dsec churn">' +
+        renderChurnRoadmap(c) +
         '<h3 class="dsec-title">💳 이번 분기 카드</h3>' +
         '<dl class="churn-facts">' +
           facts.map(function (f) {
@@ -869,6 +971,7 @@
               return "<li><strong>" + esc(h.name) + "</strong><span>" + esc(h.state || "확인 필요") + "</span></li>";
             }).join("") + "</ul>"
           : "") +
+        renderChurnCooldowns(c) +
       "</section>"
     );
   }

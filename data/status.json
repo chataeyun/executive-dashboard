@@ -1689,7 +1689,66 @@
             "name": "롯데 카드",
             "state": "해지 완료 (2026-12-02 · 쿨타임 시작)"
           }
-        ]
+        ],
+        "roadmap": {
+          "items": [
+            {
+              "no": 2,
+              "quarter": "2027 Q1",
+              "start": "2027-02-20",
+              "target": "3월 초",
+              "owner": "아내 명의(삼성 taptap) 또는 본인(NH농협·현대)",
+              "expect": "삼성 taptap 재응모 vs NH농협 올바른 FLEX·현대카드 이벤트 비교",
+              "condition": "직전 6개월 무실적 카드사 우선 · 아내 명의 신규 슬롯 활용",
+              "state": "next"
+            },
+            {
+              "no": 3,
+              "quarter": "2027 Q2",
+              "start": "2027-05-20",
+              "target": "6월 초",
+              "owner": "본인 / 아내 교차",
+              "expect": "현대카드 또는 하나카드",
+              "condition": "1번·2번 타자와 카드사 중복 없이 · 명의 교차로 실적 부담 분산",
+              "state": "planned"
+            },
+            {
+              "no": 4,
+              "quarter": "2027 Q3",
+              "start": "2027-08-20",
+              "target": "9월 초",
+              "owner": "본인 / 아내 교차",
+              "expect": "IBK기업은행 또는 신한카드",
+              "condition": "상반기 쓴 카드사 제외 · 이벤트 조건 재확인 후 결정",
+              "state": "planned"
+            }
+          ]
+        },
+        "cooldowns": {
+          "items": [
+            {
+              "name": "삼성카드 (1번 타자)",
+              "cancel_from": "2028-02-01",
+              "cancel_label": "2028-02~ 해지 가능",
+              "reenter": "해지 후 재진입 쿨타임 4~5년 (삼성·NH·신한 계열은 길게)",
+              "role": "장기 축"
+            },
+            {
+              "name": "KB국민카드",
+              "cancel_from": null,
+              "cancel_label": "해지 신청 완료 (상담원 전화 대기 중 · 12-02)",
+              "reenter": "해지 완료일 + 6개월 무실적 → 재진입 가능 (실질 1년 주기)",
+              "role": "핵심 회전축"
+            },
+            {
+              "name": "롯데카드",
+              "cancel_from": null,
+              "cancel_label": "2026-12-02 해지 완료",
+              "reenter": "2027-12-02 이후 재진입 가능 (쿨타임 1년)",
+              "role": "핵심 회전축"
+            }
+          ]
+        }
       },
       "tracking_items": [
         {
