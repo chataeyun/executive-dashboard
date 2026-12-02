@@ -864,7 +864,7 @@
           }).join("") +
         "</ol>" +
         (holds.length
-          ? '<h3 class="dsec-title">📌 유지 중인 기존 카드</h3><ul class="churn-holds">' +
+          ? '<h3 class="dsec-title">📌 기존 카드 정리 현황</h3><ul class="churn-holds">' +
             holds.map(function (h) {
               return "<li><strong>" + esc(h.name) + "</strong><span>" + esc(h.state || "확인 필요") + "</span></li>";
             }).join("") + "</ul>"
