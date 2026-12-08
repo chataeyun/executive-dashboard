@@ -1,6 +1,6 @@
 /* =========================================================
    AI 비서실 통합 관제탑 — app.js (v2)
-   3개 뷰: ① 7대 트랙 현황 ② 스킬 단축키 ③ 세컨드 브레인
+   3개 뷰: ① 9대 트랙 현황 ② 스킬 단축키 ③ 세컨드 브레인
    - data/status.json · data/skills.json · data/brain.json 을 읽어 그립니다.
    - 체크 상태만 브라우저(localStorage)에 저장됩니다.
    - 공개 저장소 배포를 전제로 하므로 개인정보를 담지 않습니다.
@@ -228,7 +228,7 @@
   }
 
   /* =========================================================
-     ① 7대 트랙 — 집계
+     ① 9대 트랙 — 집계
      ========================================================= */
   function itemsFor(track) {
     if (state.role === "all") return track.checklist.slice();
@@ -351,7 +351,7 @@
   }
 
   /* =========================================================
-     ① 7대 트랙 — 진행률·필터·카드
+     ① 9대 트랙 — 진행률·필터·카드
      ========================================================= */
   function renderProgress() {
     if (!statusData) return;
@@ -606,6 +606,27 @@
     );
   }
 
+  function fmtManwon(value) {
+    var n = Number(value);
+    if (!isFinite(n)) n = 0;
+    var rounded = Math.round(n * 10) / 10;
+    var text = rounded % 1 === 0 ? String(Math.round(rounded)) : String(rounded);
+    return text + "만 원";
+  }
+
+  function resellChipFor(track) {
+    var r = track && track.resell;
+    if (!r) return "";
+    var m = r.month || {};
+    var t = r.totals || {};
+    var cur = r.current || [];
+    var state = cur.length ? cur[0].stage : "없음";
+    return (
+      '<div class="ov-resell">🏷️ 이번 달 ' + esc(m.deals_done || 0) + "건 · 누적 " +
+      esc(fmtManwon(t.net_profit_manwon)) + " · 진행 중 " + esc(state) + "</div>"
+    );
+  }
+
   function renderOverviewCard(track) {
     var s = statsFor(track);
     var f = trackFacts(track);
@@ -623,6 +644,7 @@
     var roadChip = rn && rn.start
       ? '<div class=ov-road>🚀 다음 카드 ' + esc(ddayLabel(rn.start)) + " · " + esc(rn.start) + "</div>"
       : "";
+    var resellChip = resellChipFor(track);
     return (
       '<article class="ov-card" data-open="' + esc(track.id) + '"' +
         ' style="--accent:' + esc(track.accent || "#5b8cff") + '"' +
@@ -656,6 +678,7 @@
           (f.items > items.length ? '<li class="ov-more">외 ' + (f.items - items.length) + "건 더 추적 중</li>" : "") +
         "</ul>" +
         roadChip +
+        resellChip +
         '<div class="ov-foot">' +
           '<span class="ov-next">다음 ' + esc(nxt) + "</span>" +
           '<span class="ov-counts">추적 ' + f.items + " · 미결 " + f.open + "</span>" +
@@ -976,6 +999,101 @@
     );
   }
 
+  /* ---------- 비대면 리셀(resell) 전용 섹션 ---------- */
+  function renderResell(track) {
+    var r = track.resell;
+    if (!r) return "";
+    var m = r.month || {};
+    var t = r.totals || {};
+    var stages = (r.pipeline && r.pipeline.stages) || [];
+    var current = r.current || [];
+    var recent = r.recent || [];
+    var rules = r.rules || {};
+
+    var cells = [
+      { label: "이번 달 거래", value: esc(m.deals_done || 0) + "건", note: m.deals_target ? "목표 " + esc(m.deals_target) + "건 · " + esc(m.label || "") : esc(m.label || "") },
+      { label: "누적 순수익", value: esc(fmtManwon(t.net_profit_manwon)), note: t.deals_done ? "정산 " + esc(t.deals_done) + "건" : "정산 전" },
+      { label: "진행 중 물품", value: current.length ? esc(current.length) + "건" : "없음", note: current.length ? esc(current[0].stage) : "다음 스캔 " + esc((track.next_run && track.next_run.label) || "확인 필요") }
+    ];
+
+    var flow = stages
+      .map(function (s) {
+        var on = (s.count || 0) > 0 ? " is-active" : "";
+        return (
+          '<li class="resell-flow-item' + on + '">' +
+            '<span class="resell-flow-label">' + esc(s.label) + "</span>" +
+            '<strong class="resell-flow-count">' + esc(s.count || 0) + "</strong>" +
+          "</li>"
+        );
+      })
+      .join('<li class="resell-flow-arrow" aria-hidden="true">→</li>');
+
+    var list = current.length
+      ? '<ul class="resell-list">' +
+        current
+          .map(function (c) {
+            return (
+              '<li class="resell-item tone-' + esc(c.tone || "info") + '">' +
+                '<div class="resell-item-top">' +
+                  "<strong>" + esc(c.name || "이름 확인 필요") + "</strong>" +
+                  '<span class="resell-stage">' + esc(c.stage || "단계 확인") + "</span>" +
+                "</div>" +
+                '<span class="resell-item-meta">구매 · ' + esc(c.bought || "확인 필요") + " / 판매 · " + esc(c.sell || "미정") + "</span>" +
+                '<span class="resell-item-profit">예상 순수익 ' + esc(fmtManwon(c.expect_profit_manwon)) + "</span>" +
+                (c.next ? '<span class="resell-item-next">다음 · ' + esc(c.next) + "</span>" : "") +
+              "</li>"
+            );
+          })
+          .join("") +
+        "</ul>"
+      : '<p class="dsec-empty">진행 중인 물품이 없습니다. 다음 스캔은 ' + esc((track.next_run && track.next_run.label) || "확인 필요") + "입니다.</p>";
+
+    var recentBlock = recent.length
+      ? '<h3 class="dsec-title">🧾 최근 정산</h3><ul class="resell-recent">' +
+        recent
+          .map(function (x) {
+            var sign = Number(x.profit_manwon) > 0 ? "+" : "";
+            return (
+              "<li>" +
+                "<strong>" + esc(x.name || "물품") + "</strong>" +
+                "<span>" + esc(x.channel || "채널 미정") + (x.settled ? " · " + esc(x.settled) : "") + "</span>" +
+                '<b class="resell-profit">' + sign + esc(fmtManwon(x.profit_manwon)) + "</b>" +
+              "</li>"
+            );
+          })
+          .join("") +
+        "</ul>"
+      : "";
+
+    var ruleLine = [rules.min_profit, rules.cadence, rules.channel, rules.scope]
+      .filter(function (v) { return !!v; })
+      .map(function (v) { return esc(v); })
+      .join(" · ");
+
+    return (
+      '<section class="dsec resell">' +
+        '<div class="resell-hero">' +
+          '<span class="resell-kicker">🏷️ 비대면 리셀 · 3초 요약</span>' +
+          cells
+            .map(function (c) {
+              return (
+                '<div class="resell-cell">' +
+                  "<span>" + c.label + "</span>" +
+                  "<strong>" + c.value + "</strong>" +
+                  "<em>" + c.note + "</em>" +
+                "</div>"
+              );
+            })
+            .join("") +
+        "</div>" +
+        (stages.length ? '<h3 class="dsec-title">🔄 단계별 현황</h3><ol class="resell-flow">' + flow + "</ol>" : "") +
+        '<h3 class="dsec-title">📦 진행 중 물품</h3>' + list +
+        recentBlock +
+        (ruleLine ? '<p class="resell-rules">' + ruleLine + "</p>" : "") +
+      "</section>"
+    );
+  }
+
   function renderDetail(track) {
     var s = statsFor(track);
     var f = trackFacts(track);
@@ -1019,6 +1137,7 @@
         '<div class="detail-cols">' +
           '<div class="detail-main">' +
             renderChurn(track) +
+            renderResell(track) +
             '<section class="dsec">' +
               '<h3 class="dsec-title">🎯 추적 중인 대상<span class="dsec-count">' + items.length + "</span></h3>" +
               (items.length ? '<p class="dsec-hint">카드를 누르면 실행·회신 문구 복사, 답변 입력, 완료 표시 패널이 열립니다.</p>' : "") +

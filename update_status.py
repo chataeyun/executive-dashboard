@@ -3,7 +3,7 @@
 AI 비서실 통합 관제탑 — 상태·스킬·지식 갱신 헬퍼
 
 `data/` 아래 네 파일을 다룹니다.
-  - status.json : 7대 트랙 진행 상황
+  - status.json : 9대 트랙 진행 상황
   - skills.json : 스킬 단축키 카드
   - brain.json  : 세컨드 브레인 지식 탐색기 항목
   - crisis.json : 위기대응 · 50B 탭(철칙·레버리지 비율·로드맵·시장 기록)

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "AI 비서실 통합 관제탑",
-    "subtitle": "8개 트랙 · 카드 눌러 바로 진행",
+    "subtitle": "9개 트랙 · 카드 눌러 바로 진행",
     "generated_at": "2026-12-08T17:20:00+09:00",
     "timezone": "Asia/Seoul",
     "schema": 3,
@@ -2043,6 +2043,185 @@
         "sub": "카드 풍차 워커 지시: 원장의 발급일로 타임라인 날짜를 계산해 status.json churn.timeline에 반영해줘. 카드번호·금액은 넣지 마."
       },
       "note": "원장은 비공개 폴더에만 있고, 공개 화면에는 상태·D-day만 나갑니다. 2027-02-27은 KB국민카드 해지 가능일로, 구글 캘린더 종일 일정과 원장에 함께 등록했습니다(해지 전 어스얼라이언스 자동납부 이전·잔여 할부 4건 확인). 2026-12-02 실물 카드 수령 완료 — 12/31까지 실적과 고정비 자동납부 이전(Claude Pro 12-20 전·통신비·구독·관리비)이 남았습니다. 같은 날 롯데카드 해지 완료(재참여 2027-12-02 이후 · 쿨타임 1년). 롯데카드는 잔여 할부 청구와 자동납부 실패 여부를 다음 결제 주기에 확인합니다."
+    },
+    {
+      "id": "resell",
+      "no": 9,
+      "icon": "🏷️",
+      "name": "🏷️ 비대면 리셀 (순차익 5만+)",
+      "tagline": "월 1~2건 · 택배로만 · 순차익 5만 원 이상만",
+      "status": "active",
+      "accent": "#e0654f",
+      "summary": "특가로 산 미개봉 물건을 택배로 되팔아 수수료·택배비를 빼고 5만 원 이상 남는 건만 다룹니다. 후보 포착 → 구매 완료 → 판매 등록 → 정산 완료 4단계로 추적하고, 이번 달 거래 건수와 누적 순수익을 한 화면에 보여 줍니다. 월 1~2건 개인 소량 거래만 하고, 사재기·도매·구매대행은 하지 않습니다.",
+      "next_run": {
+        "at": "2026-12-15T11:00:00+09:00",
+        "label": "월 2회 특가 스캔 (12-15)"
+      },
+      "last_run": {
+        "at": "2026-12-08T22:40:00+09:00",
+        "label": "트랙 신설 · 원장 개설"
+      },
+      "resell": {
+        "month": {
+          "label": "2026년 12월",
+          "deals_done": 0,
+          "deals_target": 2,
+          "net_profit_manwon": 0,
+          "note": "첫 스캔 12-15"
+        },
+        "totals": {
+          "deals_done": 0,
+          "net_profit_manwon": 0,
+          "since": "2026-12"
+        },
+        "pipeline": {
+          "stages": [
+            {
+              "key": "candidate",
+              "label": "후보 포착",
+              "count": 0
+            },
+            {
+              "key": "bought",
+              "label": "구매 완료",
+              "count": 0
+            },
+            {
+              "key": "listed",
+              "label": "판매 등록",
+              "count": 0
+            },
+            {
+              "key": "settled",
+              "label": "정산 완료",
+              "count": 0
+            }
+          ]
+        },
+        "current": [],
+        "recent": [],
+        "rules": {
+          "min_profit": "순차익 5만 원 이상만",
+          "cadence": "월 1~2건",
+          "channel": "비대면(택배)만",
+          "scope": "개인 소량 · 사재기·도매 금지"
+        }
+      },
+      "tracking_items": [
+        {
+          "id": "resell-candidate",
+          "kind": "후보",
+          "title": "이번 스캔 후보 (순차익 5만 원 이상)",
+          "detail": "첫 스캔 12-15 11:00 · 5만 원 미만은 거르고 1~2건만 보고",
+          "criteria": "수수료·택배비 제외 순차익 5만 원 이상 · 최근 실거래 확인",
+          "status": "후보 없음",
+          "tone": "wait",
+          "next": "12-15 11:00 스캔",
+          "action_label": "지금 특가 스캔",
+          "action_prompt": "비대면 리셀 후보 지금 스캔해줘. 수수료·택배비 빼고 순차익 5만 원 이상만, 최대 2건."
+        },
+        {
+          "id": "resell-active",
+          "kind": "진행",
+          "title": "진행 중 물품",
+          "detail": "구매·판매 등록 단계 물품이 없습니다",
+          "criteria": "등록 후 2주 미판매 시 3~5% 가격 조정 · 4주 넘으면 정리",
+          "status": "없음",
+          "tone": "info",
+          "next": "구매가 생기면 여기에 표시",
+          "action_label": "진행 상태 확인",
+          "action_prompt": "진행 중인 리셀 물품 상태(단계·등록가·문의) 확인해서 원장과 관제탑에 반영해줘."
+        },
+        {
+          "id": "resell-profit",
+          "kind": "수익",
+          "title": "이번 달 · 누적 순수익",
+          "detail": "정산 완료 기준 · 2026-12 0건 / 누적 0건",
+          "criteria": "월 1~2건 · 건당 순차익 5만 원 이상",
+          "status": "0건 · 0만 원",
+          "tone": "info",
+          "next": "정산 입금 확인 시 합산",
+          "action_label": "정산 반영",
+          "action_prompt": "리셀 정산 완료 건의 실판매가·수수료·택배비 알려줘. 원장과 관제탑 resell 블록에 반영할게."
+        }
+      ],
+      "open_questions": [
+        {
+          "id": "rq-channel",
+          "text": "판매 채널 우선순위 (20만 원 이하는 당근 / 그 이상은 번개장터 — 기본값으로 둘까요?)",
+          "who": "user",
+          "due": "첫 구매 전",
+          "action_title": "리셀 판매 채널",
+          "action_label": "답변 입력·복사",
+          "input_placeholder": "예) 20만 원 이하는 당근, 그 이상은 번개장터",
+          "action_prompt": "리셀 판매 채널 우선순위: 20만 원 이하는 당근(판매자 수수료 0%) / 그 이상은 번개장터(6%). 이대로 갈까요?"
+        }
+      ],
+      "schedule": [
+        {
+          "when": "2026-12-15 11:00",
+          "what": "첫 특가 스캔 (매월 1·15일)"
+        },
+        {
+          "when": "2027-01-01 11:00",
+          "what": "1월 첫 스캔 · 12월 결산"
+        }
+      ],
+      "owners": {
+        "main": [
+          "특가·실거래 시세 조회",
+          "구매·판매글 준비",
+          "원장·관제탑 갱신"
+        ],
+        "sub": [
+          "관제탑 카드 개조",
+          "정산 집계·표 정리"
+        ]
+      },
+      "checklist": [
+        {
+          "id": "track-added",
+          "text": "관제탑에 비대면 리셀 트랙 신설",
+          "done": true,
+          "role": "sub"
+        },
+        {
+          "id": "ledger-created",
+          "text": "resell_ledger.md 원장 개설",
+          "done": true,
+          "role": "main"
+        },
+        {
+          "id": "routine-linked",
+          "text": "월 2회 스캔 루틴에 원장·관제탑 갱신 연결",
+          "done": true,
+          "role": "main"
+        },
+        {
+          "id": "first-scan",
+          "text": "첫 스캔 12-15 11:00",
+          "done": false,
+          "role": "main"
+        },
+        {
+          "id": "first-buy",
+          "text": "첫 구매 (순차익 5만 원 이상)",
+          "done": false,
+          "role": "main"
+        },
+        {
+          "id": "first-settle",
+          "text": "첫 정산 완료 · 순수익 집계",
+          "done": false,
+          "role": "main"
+        }
+      ],
+      "links": [],
+      "commands": {
+        "main": "🏷️ 비대면 리셀 트랙 실행: 이번 달 거래 건수·누적 순수익·진행 중 물품 단계를 원장 기준으로 확인하고, 새 후보가 있으면 순차익 5만 원 이상만 최대 2건 보고해줘.",
+        "sub": "리셀 트랙 워커 지시: status.json resell 블록과 원장 집계표를 같은 값으로 맞추고, 금액은 만원 단위로만 표시해줘."
+      },
+      "note": "원장은 비공개 폴더(executive-office/05_finance/resell_ledger.md)에만 두고, 공개 화면에는 거래 건수·누적 순수익(만원)·물품 단계만 표시합니다. 순차익 5만 원 미만은 다루지 않고, 월 3건 이상으로 늘면 겸직·사업자 이슈를 먼저 확인합니다."
     }
   ]
 }
